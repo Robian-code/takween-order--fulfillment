@@ -10,7 +10,7 @@ gives 27,168 operational rows plus synthetic sales and Meridian files.
 - **Dates are stored as calendar strings** (`YYYY-MM-DD`). `toISO` (`src/app/01_base.js:176`) takes the date as written
   and drops any time of day or zone suffix. Excel serial dates go through `XLSX.SSF.parse_date_code`, which has no
   timezone.
-- **No business timezone is named in the code.** The business days are Saudi (Asia/Centralia, UTC+3, no daylight saving)
+- **No business timezone is named in the code.** The business days are on Makkah time (UTC+3, no daylight saving)
   by inference only.
 - **The explorer will bucket the calendar strings directly.** It uses the existing UTC-safe helpers `addDays`
   (`01_base.js:73`), `daysInMonth` (`:74`) and `isoWeek` (`:71`), never local `Date` getters. A row dated 6 November
