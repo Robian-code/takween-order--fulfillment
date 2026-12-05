@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en" dir="ltr" class="h-full">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Fulfillment Screen Fit</title>
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="description" content="Screen-fit dashboard template: one screen tall at every width, offline, light and dark.">
+<style>/*TAILWIND*/</style>
+</head>
+<!-- 1. Viewport layout: the page is exactly one screen tall (h-screen / h-dvh) and the body never scrolls (overflow-hidden). -->
+<body class="h-screen h-dvh overflow-hidden bg-slate-100 font-sans text-slate-800 antialiased dark:bg-slate-950 dark:text-slate-100">
+<div class="flex h-full flex-col gap-4 p-4 lg:gap-6 lg:p-6">
+
+  <header class="flex flex-none flex-wrap items-end justify-between gap-3">
+    <div class="min-w-0">
+      <p class="fluid-xs font-semibold uppercase tracking-wider text-brand-500 dark:text-brand-100">Order fulfillment · synthetic data</p>
+      <!-- 2. Fluid typography: fluid-* sizes and the rem root are clamp() locks from a 360 px phone to a 3840 px screen -->
+      <h1 class="fluid-2xl truncate font-bold text-slate-900 dark:text-white">Daily FC vs dispatch <span class="font-medium text-slate-400 dark:text-slate-500">· <span id="periodLabel">last 30 days</span></span></h1>
+    </div>
+    <div class="flex flex-wrap items-center gap-2">
+      <div role="group" aria-label="Period" class="flex gap-1 rounded-lg border border-slate-200 bg-white p-1 dark:border-slate-700 dark:bg-slate-900">
+        <button type="button" class="seg" data-days="7" aria-pressed="false">7 days</button>
+        <button type="button" class="seg" data-days="14" aria-pressed="false">14 days</button>
+        <button type="button" class="seg" data-days="30" aria-pressed="true">30 days</button>
+      </div>
+      <button type="button" id="themeBtn" class="rounded-lg border border-slate-200 bg-white px-3 py-1.5 fluid-xs font-medium text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800" aria-pressed="false">Dark mode</button>
+    </div>
+  </header>
+
+  <section aria-label="Key figures" class="grid flex-none grid-cols-2 gap-4 lg:grid-cols-4 lg:gap-6">
+    <div class="kpi"><div class="flex items-center justify-between gap-2"><span class="fluid-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">On time, in full</span><span class="pill" id="kpiOtifD"></span></div>
+      <div class="fluid-2xl font-bold tabular-nums" id="kpiOtif">—</div><div class="relative mt-1 h-8 w-full"><canvas id="spOtif" aria-hidden="true"></canvas></div></div>
+    <div class="kpi"><div class="flex items-center justify-between gap-2"><span class="fluid-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Dispatched</span><span class="pill" id="kpiDispD"></span></div>
+      <div class="fluid-2xl font-bold tabular-nums" id="kpiDisp">—</div><div class="relative mt-1 h-8 w-full"><canvas id="spDisp" aria-hidden="true"></canvas></div></div>
+    <div class="kpi"><div class="flex items-center justify-between gap-2"><span class="fluid-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Daily FC</span><span class="pill" id="kpiFcD"></span></div>
+      <div class="fluid-2xl font-bold tabular-nums" id="kpiFc">—</div><div class="relative mt-1 h-8 w-full"><canvas id="spFc" aria-hidden="true"></canvas></div></div>
+    <div class="kpi"><div class="flex items-center justify-between gap-2"><span class="fluid-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Not dispatched</span><span class="pill" id="kpiMissD"></span></div>
+      <div class="fluid-2xl font-bold tabular-nums" id="kpiMiss">—</div><div class="relative mt-1 h-8 w-full"><canvas id="spMiss" aria-hidden="true"></canvas></div></div>
+  </section>
+
+  <!-- 5. Grid: one column on phones, two on large screens; it takes the rest of the screen (flex-1 min-h-0).
+       On phones the grid scrolls inside itself, so the body still never scrolls. -->
+  <main class="grid grid-cols-1 lg:grid-cols-2 gap-6 flex-1 min-h-0 overflow-y-auto lg:grid-rows-2 lg:overflow-hidden">
+
+    <section class="panel min-h-[20rem] lg:min-h-0" aria-labelledby="t1">
+      <div class="panel-head"><div><h2 id="t1" class="panel-title">Daily FC and dispatch</h2><p class="panel-sub">KG per day — dispatch against the day's Daily FC</p></div></div>
+      <!-- 3. Auto-scaling chart: a relative, flexible box; Chart.js is responsive with no fixed aspect ratio -->
+      <div class="relative flex-1 min-h-0 w-full px-3 pb-3"><canvas id="cTrend" role="img" aria-label="Line chart of Daily FC and dispatch per day"></canvas></div>
+    </section>
+
+    <section class="panel min-h-[20rem] lg:min-h-0" aria-labelledby="t2">
+      <div class="panel-head"><div><h2 id="t2" class="panel-title">On time, in full by channel</h2><p class="panel-sub">Share of Daily FC KG delivered on the day — click a bar to filter the orders</p></div>
+        <button type="button" id="clearCh" class="hidden rounded-md px-2 py-1 fluid-xs font-medium text-brand-600 hover:bg-brand-50 dark:text-brand-100 dark:hover:bg-slate-800">Clear filter</button></div>
+      <div class="relative flex-1 min-h-0 w-full px-3 pb-3"><canvas id="cChannel" role="img" aria-label="Bar chart of on time in full by channel"></canvas></div>
+    </section>
+
+    <section class="panel min-h-[22rem] lg:min-h-0" aria-labelledby="t3">
+      <div class="panel-head"><div><h2 id="t3" class="panel-title">Order lines <span id="rowCount" class="font-normal text-slate-400"></span></h2><p class="panel-sub" id="tblSub">Every Daily FC line in the period</p></div>
+        <input id="q" type="search" placeholder="Find customer or channel" aria-label="Find customer or channel" class="w-40 rounded-md border border-slate-200 bg-white px-2 py-1 fluid-xs text-slate-700 placeholder:text-slate-400 focus:border-brand-500 focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200 lg:w-56"></div>
+      <!-- 4. Auto-setup scrollable table: the wrapper is flex-1 overflow-auto; the header row is sticky -->
+      <div class="relative flex-1 overflow-auto min-h-0 mx-3 mb-3 rounded-lg border border-slate-100 dark:border-slate-800">
+        <table class="w-full border-collapse fluid-xs tabular-nums">
+          <caption class="sr-only">Order lines in the period, sortable by column</caption>
+          <thead class="sticky top-0 z-10 bg-slate-50 text-left text-slate-500 shadow-[0_1px_0_0_theme(colors.slate.200)] dark:bg-slate-800 dark:text-slate-300 dark:shadow-[0_1px_0_0_theme(colors.slate.700)]">
+            <tr>
+              <th scope="col" class="px-3 py-2 font-semibold"><button type="button" data-sort="d" class="hover:text-slate-900 dark:hover:text-white">Date</button></th>
+              <th scope="col" class="px-3 py-2 font-semibold"><button type="button" data-sort="cust" class="hover:text-slate-900 dark:hover:text-white">Customer</button></th>
+              <th scope="col" class="px-3 py-2 font-semibold"><button type="button" data-sort="ch" class="hover:text-slate-900 dark:hover:text-white">Channel</button></th>
+              <th scope="col" class="px-3 py-2 font-semibold"><button type="button" data-sort="p" class="hover:text-slate-900 dark:hover:text-white">Product</button></th>
+              <th scope="col" class="px-3 py-2 text-right font-semibold"><button type="button" data-sort="ord" class="hover:text-slate-900 dark:hover:text-white">Ordered KG</button></th>
+              <th scope="col" class="px-3 py-2 text-right font-semibold"><button type="button" data-sort="disp" class="hover:text-slate-900 dark:hover:text-white">Dispatched KG</button></th>
+              <th scope="col" class="px-3 py-2 font-semibold"><button type="button" data-sort="st" class="hover:text-slate-900 dark:hover:text-white">Outcome</button></th>
+            </tr>
+          </thead>
+          <tbody id="rows" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel min-h-[20rem] lg:min-h-0" aria-labelledby="t4">
+      <div class="panel-head"><div><h2 id="t4" class="panel-title">What happened to every KG</h2><p class="panel-sub">Outcome of the Daily FC by product, % of KG</p></div></div>
+      <div class="relative flex-1 min-h-0 w-full px-3 pb-3"><canvas id="cOutcome" role="img" aria-label="Stacked bar chart of outcomes by product"></canvas></div>
+    </section>
+  </main>
+
+  <footer class="flex flex-none flex-wrap items-center justify-between gap-2 fluid-xs text-slate-500 dark:text-slate-400">
+    <span>Synthetic data generated in the page · nothing is sent anywhere · works offline</span>
+    <span>Tailwind CSS (compiled) and Chart.js 4.4.1 are inside this file</span>
+  </footer>
+</div>
+
+<script>/*CHARTJS*/</script>
+<script>
+(function () {
+  'use strict';
+  /* ---------- synthetic data (seeded, so every open shows the same numbers) ---------- */
+  function rng(seed) { return function () { seed |= 0; seed = seed + 0x6D2B79F5 | 0; var t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  var R = rng(20260930), CH = ['Retail', 'Bidhalls', 'B2B', 'Processor FS', 'Dining FS', 'Ecommerce'], PR = ['Orvex', 'Lumora'];
+  var ST = { ok: 'On time, in full', late: 'Late', short: 'Short', none: 'Not dispatched' };
+  var DAYS = [], LINES = [], start = Date.UTC(2026, 7, 2); /* 60 days, so even the 30-day view has a previous period to compare with */
+  for (var i = 0; i < 60; i++) DAYS.push(new Date(start + i * 864e5).toISOString().slice(0, 10));
+  DAYS.forEach(function (d, di) {
+    var n = 7 + Math.floor(R() * 6);
+    for (var k = 0; k < n; k++) {
+      var ch = CH[Math.floor(Math.pow(R(), 1.6) * CH.length)], p = R() < 0.68 ? 'Orvex' : 'Lumora', ord = Math.round((300 + R() * 2600) / 10) * 10;
+      var x = R() + (ch === 'B2B' ? 0.08 : 0) - (di > 50 ? 0.05 : 0), st = x < 0.70 ? 'ok' : x < 0.82 ? 'late' : x < 0.94 ? 'short' : 'none';
+      var disp = st === 'ok' || st === 'late' ? ord : st === 'short' ? Math.round(ord * (0.4 + R() * 0.45) / 10) * 10 : 0;
+      LINES.push({ d: d, cust: 'Customer ' + String(1 + Math.floor(R() * 48)).padStart(3, '0'), ch: ch, p: p, ord: ord, disp: disp, st: st });
+    }
+  });
+
+  /* ---------- state ---------- */
+  var S = { days: 30, ch: null, q: '', sort: 'd', dir: -1 }, CHARTS = {};
+  var fmt = function (n) { return Math.round(n).toLocaleString('en-US'); }, pct = function (v) { return v == null || !isFinite(v) ? '—' : (v * 100).toFixed(1) + '%'; };
+  function period() { return DAYS.slice(DAYS.length - S.days); }
+  function inPeriod(l, P) { return l.d >= P[0] && l.d <= P[P.length - 1]; }
+  function prevPeriod() { var n = S.days, a = DAYS.length - 2 * n; return a >= 0 ? DAYS.slice(a, a + n) : null; }
+  function agg(L) { var o = { ord: 0, disp: 0, ok: 0, late: 0, short: 0, none: 0 }; L.forEach(function (l) { o.ord += l.ord; o.disp += l.disp; o[l.st] += l.ord; }); /* each Daily FC line has one outcome, so the outcomes add up to the KG ordered */ o.otif = o.ord ? o.ok / o.ord : null; return o; }
+
+  /* ---------- theme: light / dark, remembered when the browser allows it ---------- */
+  var de = document.documentElement, store = { get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
+  var saved = store.get('sf_theme'); de.classList.toggle('dark', saved ? saved === 'dark' : !!(window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches));
+  function C() { var dk = de.classList.contains('dark'); return { ink: dk ? '#E2E8F0' : '#1E293B', sub: dk ? '#94A3B8' : '#64748B', grid: dk ? 'rgba(148,163,184,.16)' : 'rgba(100,116,139,.16)', card: dk ? '#0F172A' : '#FFFFFF',
+    disp: dk ? '#38BDF8' : '#0F6E84', fc: dk ? '#64748B' : '#94A3B8', orvex: dk ? '#FB923C' : '#E8692B', lumo: dk ? '#38BDF8' : '#0F6E84',
+    ok: dk ? '#4ADE80' : '#15803D', late: dk ? '#C4B5FD' : '#7C3AED', short: dk ? '#FBBF24' : '#B45309', none: dk ? '#F87171' : '#B91C1C', sel: dk ? '#F8FAFC' : '#0F172A' }; }
+
+  /* ---------- fluid chart text: Chart.js font sizes follow the root font size (the same clamp() lock as the page) ---------- */
+  function rootPx() { return parseFloat(getComputedStyle(de).fontSize) || 16; }
+  function applyFonts() { Chart.defaults.font.family = getComputedStyle(document.body).fontFamily; Chart.defaults.font.size = Math.round(rootPx() * 0.78 * 10) / 10; Chart.defaults.color = C().sub; }
+
+  function base(extra) {
+    var c = C(), o = { responsive: true, maintainAspectRatio: false, animation: { duration: 250 }, interaction: { mode: 'index', intersect: false },
+      plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, boxHeight: 10, usePointStyle: true, color: c.sub } }, tooltip: { padding: 10 } },
+      scales: { x: { grid: { display: false }, ticks: { color: c.sub, maxRotation: 0, autoSkipPadding: 10 }, border: { color: c.grid } }, y: { grid: { color: c.grid }, ticks: { color: c.sub }, border: { display: false }, beginAtZero: true } } };
+    return Object.assign(o, extra || {});
+  }
+  function make(id, cfg) { if (CHARTS[id]) CHARTS[id].destroy(); CHARTS[id] = new Chart(document.getElementById(id), cfg); return CHARTS[id]; }
+
+  function render() {
+    applyFonts();
+    var c = C(), P = period(), L = LINES.filter(function (l) { return inPeriod(l, P); }), A = agg(L), PP = prevPeriod(), B = PP ? agg(LINES.filter(function (l) { return inPeriod(l, PP); })) : null;
+    document.getElementById('periodLabel').textContent = 'last ' + S.days + ' days (' + P[0].slice(5).replace('-', '/') + ' – ' + P[P.length - 1].slice(5).replace('-', '/') + ')';
+    /* KPIs with the change against the previous period of the same length */
+    var dpill = function (id, now, before, upGood, isPct) { var el = document.getElementById(id); if (before == null || now == null) { el.textContent = ''; return; }
+      // a rate shows its relative change too (80% → 85% is +6.25%); both rates and the difference in percentage points are on hover
+      // from 0 there is no relative change: a rate shows where it came from, a volume reads "new"
+      var d = before ? (now / before - 1) * 100 : (now > 0 ? 1 : 0), dp = (now - before) * 100, good = d === 0 ? null : (d > 0) === upGood,
+        txt = !before ? (now > 0 ? '▲ ' : '') + (isPct ? 'from 0.0%' : now > 0 ? 'new' : '0.0%') : (d > 0 ? '▲ +' : d < 0 ? '▼ −' : '') + Math.abs(d).toFixed(isPct ? 2 : 1) + '%' + (isPct ? ' vs ' + (before * 100).toFixed(1) + '%' : '');
+      el.textContent = txt; el.className = 'pill ' + (good == null ? 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300' : good ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300' : 'bg-rose-50 text-rose-700 dark:bg-rose-500/15 dark:text-rose-300');
+      el.title = 'Against the previous ' + S.days + ' days' + (isPct ? ': ' + (before * 100).toFixed(1) + '% → ' + (now * 100).toFixed(1) + '% (' + (dp >= 0 ? '+' : '−') + Math.abs(dp).toFixed(1) + ' percentage points)' : ''); };
+    document.getElementById('kpiOtif').textContent = pct(A.otif); dpill('kpiOtifD', A.otif, B && B.otif, true, true);
+    document.getElementById('kpiDisp').textContent = fmt(A.disp) + ' KG'; dpill('kpiDispD', A.disp, B && B.disp, true, false);
+    document.getElementById('kpiFc').textContent = fmt(A.ord) + ' KG'; dpill('kpiFcD', A.ord, B && B.ord, true, false);
+    document.getElementById('kpiMiss').textContent = fmt(A.none) + ' KG'; dpill('kpiMissD', A.none, B && B.none, false, false);
+    /* per day */
+    var perDay = P.map(function (d) { return agg(L.filter(function (l) { return l.d === d; })); }), labels = P.map(function (d) { var x = new Date(d + 'T00:00:00Z'); return x.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }); });
+    var spark = function (id, data, col) { make(id, { type: 'line', data: { labels: labels, datasets: [{ data: data, borderColor: col, borderWidth: 1.6, pointRadius: 0, tension: 0.35, fill: false }] },
+      options: { responsive: true, maintainAspectRatio: false, animation: false, events: [], plugins: { legend: { display: false }, tooltip: { enabled: false } }, scales: { x: { display: false }, y: { display: false } }, layout: { padding: 2 } } }); };
+    spark('spOtif', perDay.map(function (o) { return o.otif == null ? null : o.otif * 100; }), c.ok); spark('spDisp', perDay.map(function (o) { return o.disp; }), c.disp);
+    spark('spFc', perDay.map(function (o) { return o.ord; }), c.fc); spark('spMiss', perDay.map(function (o) { return o.none; }), c.none);
+    var to = base(); to.scales.y.ticks.callback = function (v) { return v >= 1000 ? (v / 1000) + 'K' : v; };
+    to.plugins.tooltip.callbacks = { label: function (x) { return ' ' + x.dataset.label + ': ' + fmt(x.raw) + ' KG'; } };
+    make('cTrend', { type: 'line', data: { labels: labels, datasets: [
+      { label: 'Daily FC', data: perDay.map(function (o) { return o.ord; }), borderColor: c.fc, backgroundColor: c.fc, borderDash: [5, 4], borderWidth: 2, pointRadius: 0, pointHoverRadius: 4, tension: 0.25 },
+      { label: 'Dispatch', data: perDay.map(function (o) { return o.disp; }), borderColor: c.disp, backgroundColor: c.disp, borderWidth: 2.2, pointRadius: 0, pointHoverRadius: 4, tension: 0.25, fill: false }] }, options: to });
+    /* by channel: on time in full, click to filter */
+    var byCh = CH.map(function (ch) { return agg(L.filter(function (l) { return l.ch === ch; })); }), co = base({ indexAxis: 'x' });
+    co.scales.y.max = 100; co.scales.y.ticks.callback = function (v) { return v + '%'; }; co.plugins.legend.display = false;
+    co.plugins.tooltip.callbacks = { label: function (x) { var a = byCh[x.dataIndex]; return [' On time, in full: ' + pct(a.otif), ' ' + fmt(a.ok) + ' of ' + fmt(a.ord) + ' KG']; } };
+    co.onClick = function (e, els) { if (!els.length) return; var ch = CH[els[0].index]; S.ch = S.ch === ch ? null : ch; setTimeout(render, 0); }; /* after Chart.js has finished with the click */
+    co.onHover = function (e, els) { e.native.target.style.cursor = els.length ? 'pointer' : 'default'; };
+    make('cChannel', { type: 'bar', data: { labels: CH, datasets: [{ label: 'On time, in full', data: byCh.map(function (a) { return a.otif == null ? null : +(a.otif * 100).toFixed(1); }),
+      backgroundColor: CH.map(function (ch) { return !S.ch || S.ch === ch ? c.disp : c.grid; }), borderRadius: 4, maxBarThickness: Math.round(rootPx() * 3.2) }] }, options: co });
+    document.getElementById('clearCh').classList.toggle('hidden', !S.ch);
+    /* outcome mix by product: 100% stacked, one axis */
+    var byP = PR.map(function (p) { return agg(L.filter(function (l) { return l.p === p; })); }), oo = base({ indexAxis: 'y' });
+    oo.scales.x.stacked = true; oo.scales.y.stacked = true; oo.scales.x.max = 100; oo.scales.x.grid = { color: c.grid }; oo.scales.y.grid = { display: false }; oo.scales.x.ticks.callback = function (v) { return v + '%'; };
+    oo.plugins.tooltip.callbacks = { label: function (x) { var a = byP[x.dataIndex], k = ['ok', 'late', 'short', 'none'][x.datasetIndex]; return ' ' + x.dataset.label + ': ' + x.raw.toFixed(1) + '% · ' + fmt(a[k]) + ' KG'; } };
+    make('cOutcome', { type: 'bar', data: { labels: PR, datasets: ['ok', 'late', 'short', 'none'].map(function (k) { return { label: ST[k], data: byP.map(function (a) { return a.ord ? a[k] / a.ord * 100 : 0; }), backgroundColor: c[k], borderColor: c.card, borderWidth: { right: 2 }, borderSkipped: false, maxBarThickness: Math.round(rootPx() * 3.6) }; }) }, options: oo });
+    table(L);
+  }
+
+  /* ---------- the table: filter, find, sort ---------- */
+  function table(L) {
+    var q = S.q.toLowerCase(), rows = L.filter(function (l) { return (!S.ch || l.ch === S.ch) && (!q || l.cust.toLowerCase().indexOf(q) >= 0 || l.ch.toLowerCase().indexOf(q) >= 0); });
+    rows.sort(function (a, b) { var x = a[S.sort], y = b[S.sort]; return (x < y ? -1 : x > y ? 1 : 0) * S.dir; });
+    var cls = { ok: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300', late: 'bg-violet-50 text-violet-700 dark:bg-violet-500/15 dark:text-violet-300', short: 'bg-amber-50 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300', none: 'bg-rose-50 text-rose-700 dark:bg-rose-500/15 dark:text-rose-300' };
+    var ico = { ok: '✓', late: '◷', short: '◐', none: '✕' }, SHORT = { ok: 'In full', late: 'Late', short: 'Short', none: 'Not sent' }, tb = document.getElementById('rows');
+    tb.innerHTML = rows.map(function (l) { return '<tr class="hover:bg-slate-50 dark:hover:bg-slate-800/60"><td class="whitespace-nowrap px-3 py-1.5">' + l.d + '</td><td class="whitespace-nowrap px-3 py-1.5">' + l.cust + '</td><td class="whitespace-nowrap px-3 py-1.5">' + l.ch + '</td><td class="px-3 py-1.5">' + l.p +
+      '</td><td class="px-3 py-1.5 text-right">' + fmt(l.ord) + '</td><td class="px-3 py-1.5 text-right">' + fmt(l.disp) + '</td><td class="px-3 py-1.5"><span class="pill ' + cls[l.st] + '" title="' + ST[l.st] + '"><span aria-hidden="true">' + ico[l.st] + '</span>' + SHORT[l.st] + '</span></td></tr>'; }).join('');
+    document.getElementById('rowCount').textContent = '· ' + rows.length.toLocaleString('en-US');
+    document.getElementById('tblSub').textContent = S.ch ? 'Channel: ' + S.ch + ' — click the bar again or Clear filter' : 'Every Daily FC line in the period';
+    document.querySelectorAll('[data-sort]').forEach(function (b) { var th = b.closest('th'); th.setAttribute('aria-sort', b.getAttribute('data-sort') === S.sort ? (S.dir > 0 ? 'ascending' : 'descending') : 'none'); });
+  }
+
+  /* ---------- controls ---------- */
+  document.querySelectorAll('[data-days]').forEach(function (b) { b.addEventListener('click', function () { S.days = +b.getAttribute('data-days'); document.querySelectorAll('[data-days]').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); }); render(); }); });
+  document.querySelectorAll('[data-sort]').forEach(function (b) { b.addEventListener('click', function () { var k = b.getAttribute('data-sort'); S.dir = S.sort === k ? -S.dir : (k === 'd' || k === 'ord' || k === 'disp' ? -1 : 1); S.sort = k; table(LINES.filter(function (l) { return inPeriod(l, period()); })); }); });
+  document.getElementById('q').addEventListener('input', function (e) { S.q = e.target.value; table(LINES.filter(function (l) { return inPeriod(l, period()); })); });
+  document.getElementById('clearCh').addEventListener('click', function () { S.ch = null; render(); });
+  var tb = document.getElementById('themeBtn'); function themeLbl() { var dk = de.classList.contains('dark'); tb.textContent = dk ? 'Light mode' : 'Dark mode'; tb.setAttribute('aria-pressed', dk ? 'true' : 'false'); }
+  tb.addEventListener('click', function () { de.classList.toggle('dark'); store.set('sf_theme', de.classList.contains('dark') ? 'dark' : 'light'); themeLbl(); render(); }); themeLbl();
+  /* a resize that changes the root size re-sets the chart fonts (Chart.js resizes the canvases itself) */
+  var lastRoot = rootPx(), rt = null; addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(function () { var r = rootPx(); if (Math.abs(r - lastRoot) > 0.25) { lastRoot = r; render(); } }, 150); });
+  render();
+  window.__SF = { S: S, LINES: LINES, CHARTS: CHARTS, render: render };
+})();
+</script>
+</body>
+</html>

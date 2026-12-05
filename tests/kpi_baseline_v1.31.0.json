@@ -1,0 +1,559 @@
+{
+ "rows": 27168,
+ "all": {
+  "m": 4481878,
+  "cdp": 1689986,
+  "f": 1228120,
+  "a": 1149843,
+  "attain": 0.936263,
+  "fulfil": 0.916013,
+  "fcacc": 0.705787,
+  "cov": 0.680386,
+  "udp": 2.652021,
+  "bias": -0.273296,
+  "short": -90712,
+  "over": 12435
+ },
+ "byProduct": {
+  "Orvex": {
+   "m": 3129923,
+   "cdp": 1152809,
+   "f": 860991,
+   "a": 804163,
+   "attain": 0.933998,
+   "fulfil": 0.918434,
+   "fcacc": 0.716199,
+   "cov": 0.697568,
+   "udp": 2.71504,
+   "bias": -0.253137,
+   "short": -63528,
+   "over": 6700
+  },
+  "Lumora": {
+   "m": 1351955,
+   "cdp": 537177,
+   "f": 367129,
+   "a": 345679,
+   "attain": 0.941574,
+   "fulfil": 0.910335,
+   "fcacc": 0.683442,
+   "cov": 0.643511,
+   "udp": 2.516778,
+   "bias": -0.316558,
+   "short": -27184,
+   "over": 5734
+  }
+ },
+ "byCategory": {
+  "Consumer Pack": {
+   "m": 428441,
+   "cdp": 198240,
+   "f": 155888,
+   "a": 142975,
+   "attain": 0.917161,
+   "fulfil": 0.860202,
+   "fcacc": 0.765278,
+   "cov": 0.72122,
+   "udp": 2.161223,
+   "bias": -0.213639,
+   "short": -17353,
+   "over": 4440
+  },
+  "Fresh": {
+   "m": 2059026,
+   "cdp": 795813,
+   "f": 560245,
+   "a": 535021,
+   "attain": 0.954977,
+   "fulfil": 0.922899,
+   "fcacc": 0.690364,
+   "cov": 0.672295,
+   "udp": 2.587325,
+   "bias": -0.296009,
+   "short": -34210,
+   "over": 8986
+  },
+  "Frozen": {
+   "m": 1994411,
+   "cdp": 695933,
+   "f": 511986,
+   "a": 471847,
+   "attain": 0.9216,
+   "fulfil": 0.906872,
+   "fcacc": 0.706476,
+   "cov": 0.678006,
+   "udp": 2.865808,
+   "bias": -0.264317,
+   "short": -43910,
+   "over": 3770
+  }
+ },
+ "byChannel": {
+  "Bidhalls": {
+   "m": 492419,
+   "cdp": 243841,
+   "f": 186205,
+   "a": 174331,
+   "attain": 0.936235,
+   "fulfil": 0.908645,
+   "fcacc": 0.693607,
+   "cov": 0.714939,
+   "udp": 2.019429,
+   "bias": -0.236368,
+   "short": -14442,
+   "over": 2569
+  },
+  "B2B": {
+   "m": 561434,
+   "cdp": 260112,
+   "f": 193914,
+   "a": 169313,
+   "attain": 0.873133,
+   "fulfil": 0.854214,
+   "fcacc": 0.712405,
+   "cov": 0.650923,
+   "udp": 2.158431,
+   "bias": -0.254498,
+   "short": -26436,
+   "over": 1834
+  },
+  "Ecommerce": {
+   "m": 245039,
+   "cdp": 119866,
+   "f": 87275,
+   "a": 78187,
+   "attain": 0.895868,
+   "fulfil": 0.884686,
+   "fcacc": 0.714023,
+   "cov": 0.652285,
+   "udp": 2.044266,
+   "bias": -0.271896,
+   "short": -9576,
+   "over": 488
+  },
+  "Export": {
+   "m": 1039636,
+   "cdp": 38704,
+   "f": 0,
+   "a": 0,
+   "attain": null,
+   "fulfil": null,
+   "fcacc": 0,
+   "cov": 0,
+   "udp": 26.861525,
+   "bias": -1,
+   "short": 0,
+   "over": 0
+  },
+  "Processor FS": {
+   "m": 615473,
+   "cdp": 291418,
+   "f": 220695,
+   "a": 207622,
+   "attain": 0.940761,
+   "fulfil": 0.92047,
+   "fcacc": 0.712689,
+   "cov": 0.712453,
+   "udp": 2.111994,
+   "bias": -0.242685,
+   "short": -15313,
+   "over": 2239
+  },
+  "Dining FS": {
+   "m": 533572,
+   "cdp": 251856,
+   "f": 185477,
+   "a": 174310,
+   "attain": 0.93979,
+   "fulfil": 0.852587,
+   "fcacc": 0.701905,
+   "cov": 0.692101,
+   "udp": 2.118562,
+   "bias": -0.263558,
+   "short": -19255,
+   "over": 8087
+  },
+  "Retail": {
+   "m": 994306,
+   "cdp": 484190,
+   "f": 354554,
+   "a": 340619,
+   "attain": 0.960697,
+   "fulfil": 0.876685,
+   "fcacc": 0.707094,
+   "cov": 0.703482,
+   "udp": 2.053545,
+   "bias": -0.267738,
+   "short": -28828,
+   "over": 14893
+  },
+  "Unassigned": {
+   "m": 0,
+   "cdp": 0,
+   "f": 0,
+   "a": 5462,
+   "attain": null,
+   "fulfil": null,
+   "fcacc": null,
+   "cov": null,
+   "udp": null,
+   "bias": null,
+   "short": 0,
+   "over": 5462
+  }
+ },
+ "delta": {
+  "range": "2026-09-01..2026-09-30",
+  "fulfil": 0.916013,
+  "delta": 0.083987,
+  "devPct": 0.083987,
+  "std": true,
+  "shown": {
+   "sh": 7.4,
+   "ov": 1,
+   "tot": 8.4
+  },
+  "kg": {
+   "sh": 90712,
+   "ov": 12435,
+   "tot": 103147
+  },
+  "roots": {
+   "Backlog / Not dispatched": {
+    "sh": 6.5,
+    "ov": null,
+    "tot": 6.5,
+    "kg": 79910
+   },
+   "Dispatch timing": {
+    "sh": 0,
+    "ov": 0,
+    "tot": 0,
+    "kg": 0
+   },
+   "Substitution": {
+    "sh": 0.9,
+    "ov": 0.2,
+    "tot": 1.1,
+    "kg": 13748
+   },
+   "Floor balance clearance": {
+    "sh": null,
+    "ov": 0.8,
+    "tot": 0.8,
+    "kg": 9489
+   },
+   "Unexplained": {
+    "sh": 0,
+    "ov": 0,
+    "tot": 0,
+    "kg": 0
+   }
+  },
+  "leaves": {
+   "none": {
+    "pct": 0.6,
+    "kg": 7137
+   },
+   "short": {
+    "pct": 5.9,
+    "kg": 72773
+   },
+   "later": {
+    "pct": 0,
+    "kg": 0
+   },
+   "size": {
+    "pct": 0.9,
+    "kg": 10802
+   },
+   "cat": {
+    "pct": 0,
+    "kg": 0
+   },
+   "quality": {
+    "pct": 0,
+    "kg": 0
+   },
+   "chan": {
+    "pct": 0,
+    "kg": 0
+   },
+   "ushort": {
+    "pct": 0,
+    "kg": 0
+   },
+   "floor": {
+    "pct": 0.8,
+    "kg": 9489
+   },
+   "size_in": {
+    "pct": 0.2,
+    "kg": 2946
+   },
+   "cat_in": {
+    "pct": 0,
+    "kg": 0
+   },
+   "quality_in": {
+    "pct": 0,
+    "kg": 0
+   },
+   "chan_in": {
+    "pct": 0,
+    "kg": 0
+   },
+   "earlier": {
+    "pct": 0,
+    "kg": 0
+   },
+   "uover": {
+    "pct": 0,
+    "kg": 0
+   }
+  },
+  "rc": [
+   [
+    "short",
+    "fz",
+    "notavail",
+    38936,
+    861
+   ],
+   [
+    "short",
+    "fs",
+    "notdisp",
+    20191,
+    215
+   ],
+   [
+    "short",
+    "cp",
+    "notavail",
+    13555,
+    377
+   ],
+   [
+    "short",
+    "fo",
+    "notdisp",
+    12420,
+    170
+   ],
+   [
+    "short",
+    "fs",
+    "qualchg",
+    2397,
+    58
+   ],
+   [
+    "short",
+    "fz",
+    "transport",
+    892,
+    47
+   ],
+   [
+    "short",
+    "fo",
+    "dispdelay",
+    828,
+    25
+   ],
+   [
+    "short",
+    "fs",
+    "dispdelay",
+    602,
+    26
+   ],
+   [
+    "short",
+    "fo",
+    "sizechg",
+    483,
+    21
+   ],
+   [
+    "short",
+    "cp",
+    "transport",
+    408,
+    22
+   ],
+   [
+    "short",
+    "fo",
+    "notavail",
+    0,
+    1
+   ],
+   [
+    "over",
+    "",
+    "floor",
+    9488,
+    0
+   ],
+   [
+    "over",
+    "",
+    "size_in",
+    2946,
+    0
+   ]
+  ]
+ },
+ "otif": {
+  "f": 1228120,
+  "otif": 0.830467
+ },
+ "scorecardMTD": [
+  [
+   "fcacc",
+   "Orvex",
+   "*",
+   88
+  ],
+  [
+   "fcacc",
+   "Lumora",
+   "*",
+   85
+  ],
+  [
+   "fulfil",
+   "Orvex",
+   "*",
+   92
+  ],
+  [
+   "fulfil",
+   "Lumora",
+   "*",
+   91
+  ],
+  [
+   "attain",
+   "Orvex",
+   "*",
+   93
+  ],
+  [
+   "attain",
+   "Lumora",
+   "*",
+   94
+  ],
+  [
+   "fcacc",
+   "Orvex",
+   "Fresh",
+   83
+  ],
+  [
+   "fcacc",
+   "Lumora",
+   "Fresh",
+   82
+  ],
+  [
+   "fulfil",
+   "Orvex",
+   "Fresh",
+   91
+  ],
+  [
+   "fulfil",
+   "Lumora",
+   "Fresh",
+   94
+  ],
+  [
+   "attain",
+   "Orvex",
+   "Fresh",
+   95
+  ],
+  [
+   "attain",
+   "Lumora",
+   "Fresh",
+   97
+  ],
+  [
+   "fcacc",
+   "Orvex",
+   "Frozen",
+   87
+  ],
+  [
+   "fcacc",
+   "Lumora",
+   "Frozen",
+   88
+  ],
+  [
+   "fulfil",
+   "Orvex",
+   "Frozen",
+   90
+  ],
+  [
+   "fulfil",
+   "Lumora",
+   "Frozen",
+   93
+  ],
+  [
+   "attain",
+   "Orvex",
+   "Frozen",
+   92
+  ],
+  [
+   "attain",
+   "Lumora",
+   "Frozen",
+   95
+  ],
+  [
+   "fcacc",
+   "Orvex",
+   "Consumer Pack",
+   89
+  ],
+  [
+   "fcacc",
+   "Lumora",
+   "Consumer Pack",
+   91
+  ],
+  [
+   "fulfil",
+   "Orvex",
+   "Consumer Pack",
+   92
+  ],
+  [
+   "fulfil",
+   "Lumora",
+   "Consumer Pack",
+   78
+  ],
+  [
+   "attain",
+   "Orvex",
+   "Consumer Pack",
+   98
+  ],
+  [
+   "attain",
+   "Lumora",
+   "Consumer Pack",
+   83
+  ]
+ ]
+}

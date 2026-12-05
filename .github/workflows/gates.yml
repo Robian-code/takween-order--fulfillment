@@ -1,0 +1,50 @@
+# Keeps the dashboard bug free without waiting to be asked (v3.0.11).
+# - Every push to a release branch: the quick check (build, offline and privacy, encryption, the differential test, slicers).
+# - Every push to Robian (a publish), every Sunday, or by hand: the six gates in full, then a longer random hunt.
+# Synthetic data only: every test makes its own files (tools/make-test-data.cjs). No secrets, no uploads, no artifacts.
+# A failed run is e-mailed by GitHub to the person who pushed (or, for the weekly run, who last changed this file).
+name: gates
+on:
+  push:
+    branches: [Robian, 'release/**']
+  schedule:
+    - cron: '17 1 * * 0'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: gates-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  gates:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    env:
+      FULL: ${{ github.ref == 'refs/heads/Robian' || github.event_name != 'push' }}
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          fetch-depth: 1 # compat-v213 reads the v2.13.0 build from tests/fixtures/Order_Fulfillment_Dashboard_v2.13.0.html
+      - uses: actions/setup-node@cdca7365b2dadb8aad0a33bc7601856ffabcc48e # v4.3.0
+        with:
+          node-version: 22
+      - name: Playwright and Chromium (pinned, no install scripts)
+        run: |
+          npm i -g --ignore-scripts playwright@1.63.0
+          npx -y playwright@1.63.0 install --with-deps chromium
+          mkdir -p "$RUNNER_TEMP/pwcli" && (cd "$RUNNER_TEMP/pwcli" && npm init -y >/dev/null && npm i --ignore-scripts @playwright/cli@0.1.22)
+          echo "NODE_PATH=$(npm root -g)" >> "$GITHUB_ENV"
+          echo "PLAYWRIGHT_CLI=$RUNNER_TEMP/pwcli/node_modules/.bin/playwright-cli" >> "$GITHUB_ENV"
+          echo "PW_CHROMIUM=$(NODE_PATH=$(npm root -g) node -e "console.log(require('playwright').chromium.executablePath())")" >> "$GITHUB_ENV"
+      - name: Quick check — build, offline and privacy, encryption
+        if: env.FULL != 'true'
+        run: node tools/gates.cjs G1 G2 G3
+      - name: Quick check — differential test and slicers
+        if: env.FULL != 'true'
+        run: node tests/diff-v3011.cjs && node tests/slicers-v3010.cjs
+      - name: The six gates
+        if: env.FULL == 'true'
+        run: node tools/gates.cjs
+      - name: Longer random hunt (400 slicer combinations)
+        if: env.FULL == 'true'
+        run: node tests/diff-v3011.cjs dist/Order_Fulfillment_Dashboard.html 400

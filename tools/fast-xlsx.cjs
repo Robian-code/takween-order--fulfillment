@@ -1,0 +1,25 @@
+/* v3.0.6 · a minimal .xlsx writer for very large synthetic test files: one sheet, shared strings as Excel writes them,
+ * native deflate (zlib). The same writer as tools/load-surf.cjs, with the sheet name as a parameter. Writes in pieces, so a
+ * sheet of a few hundred MB never becomes one string. */
+'use strict';
+const fs = require('fs'), zlib = require('zlib');
+function fastXlsx(file, aoa, sheetName) {
+  const col = (i) => { let s = ''; for (i++; i > 0; i = Math.floor((i - 1) / 26)) s = String.fromCharCode(65 + (i - 1) % 26) + s; return s; }, C = []; for (let i = 0; i < 128; i++) C.push(col(i));
+  const x = (v) => String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'), sst = new Map(), sid = (v) => { v = String(v); let i = sst.get(v); if (i === undefined) { i = sst.size; sst.set(v, i); } return i; };
+  const parts = [Buffer.from('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>')]; let buf = '';
+  for (let r = 0; r < aoa.length; r++) { const row = aoa[r]; buf += '<row r="' + (r + 1) + '">'; for (let c = 0; c < row.length; c++) { const v = row[c]; if (v == null || v === '') continue; buf += typeof v === 'number' ? '<c r="' + C[c] + (r + 1) + '"><v>' + v + '</v></c>' : '<c r="' + C[c] + (r + 1) + '" t="s"><v>' + sid(v) + '</v></c>'; } buf += '</row>'; if (buf.length > 4e6) { parts.push(Buffer.from(buf)); buf = ''; } }
+  parts.push(Buffer.from(buf + '</sheetData></worksheet>'));
+  const sheet = Buffer.concat(parts);
+  const E = [['[Content_Types].xml', Buffer.from('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/sharedStrings.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sharedStrings+xml"/></Types>')],
+    ['_rels/.rels', Buffer.from('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>')],
+    ['xl/workbook.xml', Buffer.from('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="' + x(sheetName || 'Sheet1') + '" sheetId="1" r:id="rId1"/></sheets></workbook>')],
+    ['xl/_rels/workbook.xml.rels', Buffer.from('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/sharedStrings" Target="sharedStrings.xml"/></Relationships>')],
+    ['xl/sharedStrings.xml', Buffer.from('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><sst xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" count="' + sst.size + '" uniqueCount="' + sst.size + '">' + [...sst.keys()].map((k) => '<si><t xml:space="preserve">' + x(k) + '</t></si>').join('') + '</sst>')],
+    ['xl/worksheets/sheet1.xml', sheet]];
+  const fd = fs.openSync(file, 'w'), cd = []; let off = 0;
+  E.forEach(([name, raw]) => { const z = zlib.deflateRawSync(raw, { level: 1 }), crc = zlib.crc32(raw), n = Buffer.from(name), h = Buffer.alloc(30); h.writeUInt32LE(0x04034b50, 0); h.writeUInt16LE(20, 4); h.writeUInt16LE(8, 8); h.writeUInt32LE(crc, 14); h.writeUInt32LE(z.length, 18); h.writeUInt32LE(raw.length, 22); h.writeUInt16LE(n.length, 26);
+    fs.writeSync(fd, h); fs.writeSync(fd, n); fs.writeSync(fd, z); const c = Buffer.alloc(46); c.writeUInt32LE(0x02014b50, 0); c.writeUInt16LE(20, 4); c.writeUInt16LE(20, 6); c.writeUInt16LE(8, 10); c.writeUInt32LE(crc, 16); c.writeUInt32LE(z.length, 20); c.writeUInt32LE(raw.length, 24); c.writeUInt16LE(n.length, 28); c.writeUInt32LE(off, 42); cd.push(Buffer.concat([c, n])); off += 30 + n.length + z.length; });
+  const dir = Buffer.concat(cd), e = Buffer.alloc(22); e.writeUInt32LE(0x06054b50, 0); e.writeUInt16LE(E.length, 8); e.writeUInt16LE(E.length, 10); e.writeUInt32LE(dir.length, 12); e.writeUInt32LE(off, 16); fs.writeSync(fd, dir); fs.writeSync(fd, e); fs.closeSync(fd);
+  return { sheetBytes: sheet.length, strings: sst.size };
+}
+module.exports = { fastXlsx };
