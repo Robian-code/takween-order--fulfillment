@@ -15,7 +15,7 @@ Dispatch, with Actual Sales, a trade partner's direct sales and item / customer 
 ## Try it in two minutes
 
 1. Download `dist/Order_Fulfillment_Dashboard.html` and open it in Chrome or Edge. Nothing to install, no account.
-2. Download the files in [`samples/`](samples/) (synthetic data).
+2. Download the files in [`samples/`](samples/) (synthetic data). See [input files and columns](docs/input-files.md) to prepare your own.
 3. On the **Data** page, drop the workbook and the two masters together, then the sales file, then the trade file in its
    own box. Every page fills in.
 
