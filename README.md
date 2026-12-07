@@ -50,6 +50,10 @@ The tests need Node 22 and Playwright with Chromium.
 Issues and ideas are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md). Never attach real files; use `samples/`.
 Report a security problem privately: see [SECURITY.md](SECURITY.md).
 
+## Licence
+
+The app's own code is released under the [MIT License](LICENSE).
+
 ## Third-party code
 
 The libraries in `vendor/` and the fonts are used under their own licences; see `src/notices/` and `src/fonts/`.

@@ -2,6 +2,7 @@
   "name": "takween-order-fulfillment-dashboard",
   "version": "5.1.0",
   "private": true,
+  "license": "MIT",
   "scripts": { "build": "node build.mjs", "test": "node build.mjs && node tests/e2e.cjs" },
   "devDependencies": { "playwright": "1.56.1" }
 }
